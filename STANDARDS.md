@@ -54,7 +54,7 @@ a documented, specific reason (see Exceptions below).
   args; hex-64 wire format; sentinel verify-before-use; TLS mandatory when
   any user enables encryption; never log the raw key; `shared_with` +
   `encryption: true` is rejected at config load. Reuse the existing pattern
-  (`miranda/docs/encryption.md`, `miranda-diary/internal/diary/crypto.go`).
+  (`miranda/docs/adr/002-encryption.md`, `miranda-diary/internal/diary/crypto.go`).
 - **Testing**: testify only (`assert`/`require`); one short test per
   scenario; `t.Helper()` + `t.Cleanup()` in fixture helpers; narrow
   hand-written interfaces over mocks; in-memory SQLite for store tests.
