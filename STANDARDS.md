@@ -63,6 +63,10 @@ a documented, specific reason (see Exceptions below).
 - **Deploy**: `MIRANDA_DEPLOY_HOST=user@host ./scripts/deploy.sh` — cross-compile
   linux/amd64, ship binary + systemd `--user` unit, `/healthz` smoke test.
   Deploy never touches host-side `config/*.yaml` or `.env`.
+- **UI design**: every Miranda UI (miranda web, baby-terminal PWA, future
+  services) builds on the workspace `design-system/` — semantic tokens,
+  components, copy rules, both themes. Change tokens/components in the
+  workspace repo first; never fork them inside a service.
 
 ## Version policy
 
@@ -85,6 +89,22 @@ applies a change fleet-wide (with `GOWORK=off`), then `make check-all`.
   lives in the workspace repo and is synced into each service. Adding a
   linter/exclusion requires a comment explaining why, and a deviation must
   be registered below.
+
+## Documentation conventions
+
+- **ADR**: decisions that shape a service live in its `docs/adr/NNN-*.md`
+  (numbered, never renumbered): status header (accepted/implemented, date,
+  pending items), context → decision → consequences, links to sources.
+  Follow the repo's documentation language (medical-card's ADRs are Russian).
+- **Plans vs ADRs**: an implementation plan (task checklists, code blocks,
+  execution records) is not an ADR. When a plan is executed, extract its
+  decisions into ADRs in the owning service and move the plan to that
+  service's `docs/plans/archive/` with an archive banner (origin, execution
+  status, pending items, ADR links). Execution records and runbooks in the
+  archive remain authoritative history.
+- **PRD and specs** stay in the product repo they describe (e.g.
+  baby-terminal keeps its PRD and MVP spec); cross-service history lives
+  with the code.
 
 ## Exceptions (documented deviations)
 
@@ -123,3 +143,5 @@ Remaining, repo by repo:
 - `miranda-wakeword`: no pinned requirements file.
 - `miranda-service-skeleton` CLAUDE.md references `../miranda_diary`
   (underscore); actual directory is `miranda-diary`.
+- `design-system/` (workspace) is extracted but not yet consumed: wire
+  miranda's web UI and the future baby-terminal PWA to its tokens/components.
