@@ -79,41 +79,45 @@ applies a change fleet-wide (with `GOWORK=off`), then `make check-all`.
   Local multi-repo dev uses the root `go.work`; service repos never commit
   `go.work` or `replace` directives.
 - **Shared configs**: the canonical `.golangci.yml` (minimal v2 linter set:
-  errcheck, govet, ineffassign, staticcheck, unused) lives in the workspace
-  repo and is synced into each service. Adding a linter/exclusion requires a
-  comment explaining why, and a deviation must be registered below.
+  errcheck, govet, ineffassign, staticcheck, unused, plus the family-wide
+  errcheck Close exclusions: `(io.Closer).Close`, `ResponseWriter.Write`,
+  `(*database/sql.Rows).Close`, `(io/fs.File).Close`, `(*os.File).Close`)
+  lives in the workspace repo and is synced into each service. Adding a
+  linter/exclusion requires a comment explaining why, and a deviation must
+  be registered below.
 
 ## Exceptions (documented deviations)
 
 - `miranda`: richer lint set (bodyclose, gocritic, gocyclo 30,
-  revive-exported) and extra errcheck excludes; `check` additionally runs
-  vulncheck + cross-repo integration tests (builds `../miranda-auth`).
-- `miranda-auth`: three extra errcheck Close excludes; extra `hashpw` make
-  target.
+  revive-exported); `check` additionally runs vulncheck + cross-repo
+  integration tests (builds `../miranda-auth`).
+- `miranda-auth`: extra `hashpw` make target; lint config follows the
+  canonical.
 - `miranda-llm`: library, not a service — no build/deploy targets; errcheck
   excludes only `(io.Closer).Close`.
 - `miranda-code-execution-sandbox`: Docker for the untrusted-code runtime
-  only; extra `docker-build`/`docker-test` targets.
+  only; extra `docker-build`/`docker-test` targets; lint config follows the
+  canonical.
 - `miranda-stt` / `miranda-tts`: Wyoming TCP surface alongside (stt) or
   instead of (tts, partially) the MCP/HTTP pattern — protocol required by
   Home Assistant.
 - `miranda-wakeword`: Python training pipeline, outside the Go toolchain
   policy; pins its own environment.
 
-## Known cleanup backlog (as of 2026-12-12)
+## Known cleanup backlog (updated 2026-12-12, after version alignment)
 
-Drift reported by `make audit` / survey, to be fixed repo by repo:
+Resolved on 2026-12-12: Go directives/toolchain aligned family-wide
+(`go 1.26.0` / `go1.27.5`); testify v1.12.1, sqlite v1.56.0, websocket
+v1.8.15, x/crypto v0.60.0 aligned; miranda-llm tagged `v0.1.2` and all three
+consumers re-pinned to the tag; diary and medical-card received the canonical
+`.golangci.yml`; medical-card's local `go.work` removed; the family Close
+exclusions promoted into the canonical config; first-ever lint pass on
+medical-card cleaned up (6 mechanical fixes), sandbox errcheck cleanup
+(best-effort `os.RemoveAll` made explicit).
 
-- Go directives: stt `1.23.0`, auth `1.25.14`, eight repos `1.25.0` vs policy
-  `1.26.0` + `go1.27.5`; only miranda carries the toolchain directive.
-- `modernc.org/sqlite`: diary v1.34.5, miranda/auth v1.54.0 vs policy v1.56.0.
-- `testify`: v1.11.1 in seven repos vs policy v1.12.1.
-- `coder/websocket`: stt v1.8.13 vs policy v1.8.15.
-- `miranda-llm` consumers: tts pins tag v0.1.1; miranda and medical-card pin
-  two different pseudo-versions — tag a release and re-pin both.
-- `miranda-medical-card`: no Makefile, no `.golangci.yml`; remove its local
-  `go.work`/`go.work.sum` (the root workspace file supersedes them).
-- `miranda-diary`: `lint` make target exists but `.golangci.yml` is missing.
+Remaining, repo by repo:
+
+- `miranda-medical-card`: no Makefile (quality gate is raw go build/vet/test).
 - `miranda-stt`: `cmd/server` violates the naming rule; no README.
 - `miranda-baby-terminal`: no CLAUDE.md yet (docs-only repo).
 - `miranda-wakeword`: no pinned requirements file.
