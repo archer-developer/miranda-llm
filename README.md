@@ -25,7 +25,8 @@ github.com/archer-developer/miranda-llm/anthropic     — llm.Provider for nativ
 github.com/archer-developer/miranda-llm/openaicompat  — llm.Provider for any OpenAI-compatible endpoint
 github.com/archer-developer/miranda-llm/claudecode    — headless Claude Code CLI: one-shot llm.Provider
                                                          (fresh process per call) + Process/TraceBuilder
-github.com/archer-developer/miranda-llm/embedding     — Embedder interface + Gemini implementation
+github.com/archer-developer/miranda-llm/embedding     — Embedder interface + Gemini and
+                                                         OpenAI-compatible implementations
 github.com/archer-developer/miranda-llm/llmtest       — scriptable fakes for tests
 ```
 
@@ -174,6 +175,15 @@ import "github.com/archer-developer/miranda-llm/embedding"
 embedder, err := embedding.NewGemini(ctx, apiKey, "gemini-embedding-2")
 vector, err := embedder.Embed(ctx, "some text")
 ```
+
+For a local or any other OpenAI-compatible server, swap the constructor (the
+API key may be empty, the base URL may not):
+
+```go
+embedder, err := embedding.NewOpenAICompat("http://gpu-box:11434/v1", "", "qwen3-embedding:0.6b")
+```
+
+It neither retries nor sets a timeout: put a deadline on `ctx`.
 
 ## Testing code that depends on this module
 

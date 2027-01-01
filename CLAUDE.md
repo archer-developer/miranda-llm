@@ -96,7 +96,8 @@ mapping its own YAML config into them.
   `Process` itself — see miranda-medical-card's
   `docs/adr/010-claude-code-engine.md` and `internal/ask/claude_code_engine.go`.
   Tests run the package's own test binary as a fake CLI (`TestMain`).
-- **`embedding`** — `Embedder` interface + `GeminiEmbedder`. Deliberately
+- **`embedding`** — `Embedder` interface + `GeminiEmbedder` and
+  `OpenAICompatEmbedder` (any `/v1/embeddings` server). Deliberately
   independent of the root `llm` package's chat types — an embedding call is
   a different shape (one text in, one vector out) with no conversation or
   tools.
@@ -142,8 +143,11 @@ backup) still works for `Chat`.
 
 ## Embeddings
 
-`embedding.Embedder` + `embedding.GeminiEmbedder` give services embedding
-generation without depending on the root `llm` package's chat types at all.
+`embedding.Embedder` with `embedding.GeminiEmbedder` or
+`embedding.OpenAICompatEmbedder` gives services embedding generation without
+depending on the root `llm` package's chat types at all. The OpenAI-compatible
+one requires an explicit base URL and ignores the SDK's `OPENAI_*` environment
+defaults, so a config gap can't send private text or a key to the wrong place.
 
 ## Escalation is opt-in, not a required feature
 
