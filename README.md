@@ -185,6 +185,16 @@ embedder, err := embedding.NewOpenAICompat("http://gpu-box:11434/v1", "", "qwen3
 
 It neither retries nor sets a timeout: put a deadline on `ctx`.
 
+Several API keys for the same model (the embedding counterpart of the chat
+providers' `api_key_envs`) go into `embedding.NewRotating`, one embedder per
+key: each call tries them in order through `keyrotation`, optionally banning
+a failed key for a while:
+
+```go
+embedder, err := embedding.NewRotating("embedding", []embedding.Embedder{e1, e2},
+	embedding.RotationConfig{FailureBan: time.Minute}, logger)
+```
+
 ## Testing code that depends on this module
 
 Use `llmtest` instead of hitting real providers in your tests:

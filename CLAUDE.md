@@ -97,7 +97,8 @@ mapping its own YAML config into them.
   `docs/adr/010-claude-code-engine.md` and `internal/ask/claude_code_engine.go`.
   Tests run the package's own test binary as a fake CLI (`TestMain`).
 - **`embedding`** — `Embedder` interface + `GeminiEmbedder` and
-  `OpenAICompatEmbedder` (any `/v1/embeddings` server). Deliberately
+  `OpenAICompatEmbedder` (any `/v1/embeddings` server), and `Rotating`
+  (one embedder per API key, rotated through `keyrotation`). Deliberately
   independent of the root `llm` package's chat types — an embedding call is
   a different shape (one text in, one vector out) with no conversation or
   tools.
